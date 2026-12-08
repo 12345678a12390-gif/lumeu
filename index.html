@@ -1,0 +1,241 @@
+
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0912">
+<title>Lume — Beauty Studio</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap');
+:root{--bg:#0b0912;--pink:#f5a5d1;--purple:#b99aff;--muted:#a9a0b5;--glass:rgba(255,255,255,.065);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#fff;font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden}
+body:before,body:after{content:"";position:fixed;width:360px;height:360px;border-radius:50%;filter:blur(110px);opacity:.2;pointer-events:none;z-index:-1}
+body:before{background:#a34d9c;top:-150px;left:-140px}
+body:after{background:#6355c7;right:-180px;bottom:-130px}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{width:min(100% - 32px,900px);margin:auto;padding-bottom:110px}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font:600 32px 'Playfair Display',serif;letter-spacing:-1px}
+.logo span{color:var(--pink)}
+.header-tag{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase}
+.hero{padding:42px 0 30px}
+.eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--pink)}
+h1{font:500 clamp(42px,9vw,76px)/1.06 'Playfair Display',serif;margin:15px 0}
+h1 em{color:var(--pink);font-weight:500}
+.hero p{color:var(--muted);line-height:1.7;max-width:430px;font-size:14px}
+.hero-card{margin-top:25px;border:1px solid var(--line);border-radius:26px;padding:24px;background:linear-gradient(120deg,rgba(244,163,208,.15),rgba(163,133,255,.10)),var(--glass);backdrop-filter:blur(22px);position:relative;overflow:hidden}
+.hero-card:after{content:"✦";position:absolute;right:24px;top:15px;font-size:75px;color:#ffffff17}
+.hero-card b{font:500 25px 'Playfair Display',serif}
+.hero-card p{margin:8px 0 0;font-size:13px}
+.section{margin-top:38px}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:17px}
+h2{font:500 29px 'Playfair Display',serif;margin:0}
+.section-head small{color:var(--muted);font-size:11px}
+.services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.service{padding:18px;border:1px solid var(--line);border-radius:21px;background:var(--glass);backdrop-filter:blur(18px);transition:.25s;min-width:0}
+.service:active{transform:scale(.98)}
+.service-icon{font-size:25px;margin-bottom:13px}
+.service h3{font-size:14px;margin:0 0 7px}
+.service p{font-size:11px;color:var(--muted);line-height:1.5;min-height:33px;margin:0}
+.service-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:17px;gap:6px}
+.price{font-weight:700;font-size:14px}
+.book-small{border:1px solid #e8a4d5;color:#f5b5dc;background:#e8a4d51a;border-radius:12px;padding:9px 12px;font-size:11px}
+.masters{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.master{border:1px solid var(--line);background:var(--glass);border-radius:19px;padding:16px 8px;text-align:center}
+.avatar{width:53px;height:53px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;font-size:25px;background:linear-gradient(140deg,#e9a6d2,#8873bd)}
+.master b{font-size:12px;display:block}
+.master small{font-size:10px;color:var(--muted)}
+.about{padding:23px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(135deg,#ffffff10,#ffffff03);line-height:1.7;color:var(--muted);font-size:13px}
+.about strong{color:#fff}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#100d19d9;backdrop-filter:blur(25px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:10px;z-index:5}
+.nav-btn{border:1px solid transparent;background:transparent;color:var(--muted);padding:11px 20px;border-radius:14px;font-size:12px}
+.nav-btn.active{background:#e8a4d51c;border-color:#e8a4d54d;color:#ffc3e5}
+.overlay{position:fixed;inset:0;background:#05040acc;backdrop-filter:blur(10px);z-index:10;display:none;align-items:end;justify-content:center}
+.overlay.show{display:flex}
+.modal{width:min(100%,560px);max-height:90vh;overflow:auto;background:#171321;border:1px solid var(--line);border-radius:27px 27px 0 0;padding:24px 20px calc(25px + env(safe-area-inset-bottom));animation:rise .3s ease}
+@keyframes rise{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
+.modal-top{display:flex;justify-content:space-between;align-items:center}
+.modal h2{font-size:27px}
+.close{border:0;background:#ffffff12;border-radius:50%;width:35px;height:35px;font-size:19px}
+.group{margin-top:23px}
+.group label{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:11px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{background:#ffffff09;border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:12px}
+.choice.selected{background:#e8a4d52a;border-color:#f0a8d7;color:#ffc3e5}
+.primary{width:100%;margin-top:25px;border:0;border-radius:15px;padding:16px;background:linear-gradient(110deg,#e99bc9,#aa8be8);color:#211426;font-weight:800;font-size:14px}
+.note{text-align:center;color:var(--muted);font-size:10px;line-height:1.6;margin:13px 10px 0}
+.records-empty{color:var(--muted);font-size:13px;padding:20px;border:1px dashed var(--line);border-radius:18px}
+.record{padding:16px;border:1px solid var(--line);border-radius:17px;background:var(--glass);margin-bottom:10px}
+.record b{display:block;margin-bottom:7px}
+.record small{color:var(--muted)}
+.toast{position:fixed;z-index:20;left:20px;right:20px;bottom:95px;background:#282033;border:1px solid var(--line);border-radius:15px;padding:16px;text-align:center;display:none;font-size:13px}
+.toast.show{display:block}
+@media(min-width:650px){.hero{padding-top:65px}.services{grid-template-columns:repeat(3,1fr)}.overlay{align-items:center}.modal{border-radius:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="logo">lume<span>.</span></div>
+ <div class="header-tag">Beauty studio · Demo</div>
+</header>
+
+<section class="hero">
+ <div class="eyebrow">✦ Пространство красоты</div>
+ <h1>Красота<br>в каждой <em>детали.</em></h1>
+ <p>Место, где забота о себе становится маленьким искусством. Выбери услугу, мастера и удобное время.</p>
+ <div class="hero-card">
+  <b>Твоё время — для себя</b>
+  <p>Профессиональный уход · Атмосфера уюта · Внимание к деталям</p>
+ </div>
+</section>
+
+<section class="section" id="servicesSection">
+ <div class="section-head"><h2>Услуги</h2><small>Выбери свою</small></div>
+ <div class="services" id="services"></div>
+</section>
+
+<section class="section" id="mastersSection">
+ <div class="section-head"><h2>Мастера</h2><small>Наша команда</small></div>
+ <div class="masters" id="masters"></div>
+</section>
+
+<section class="section" id="recordsSection" style="display:none">
+ <div class="section-head"><h2>Мои записи</h2><small>Демо-режим</small></div>
+ <div id="myRecords"></div>
+</section>
+
+<section class="section">
+ <div class="section-head"><h2>О Lume</h2></div>
+ <div class="about"><strong>Lume — пространство эстетики.</strong><br>Мы создали это место как демонстрацию современного сервиса записи в beauty-студию. Здесь важны комфорт, внимание и красота в деталях.<br><br>✨ Интерфейс демонстрационный. Реальная запись не создаётся.</div>
+</section>
+</div>
+
+<nav class="bottom-nav">
+ <button class="nav-btn active" onclick="tab('services')">✦ Услуги</button>
+ <button class="nav-btn" onclick="tab('masters')">♡ Мастера</button>
+ <button class="nav-btn" onclick="tab('records')">▤ Записи</button>
+</nav>
+
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeBooking()">
+ <div class="modal">
+  <div class="modal-top"><h2 id="modalTitle">Запись</h2><button class="close" onclick="closeBooking()">×</button></div>
+  <div class="group"><label>01 · Выбери мастера</label><div class="choices" id="masterChoices"></div></div>
+  <div class="group"><label>02 · Выбери дату</label><div class="choices" id="dateChoices"></div></div>
+  <div class="group"><label>03 · Выбери время</label><div class="choices" id="timeChoices"></div></div>
+  <button class="primary" onclick="confirmBooking()">Подтвердить выбор ↗</button>
+  <div class="note">Демонстрационная заявка. Оплата и реальное бронирование не выполняются.</div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+try{tg?.ready();tg?.expand();}catch(e){}
+
+const services=[
+ {name:'Классический маникюр',desc:'Аккуратная обработка и уход за ногтями',price:1200,icon:'✦'},
+ {name:'Маникюр + гель-лак',desc:'Стойкое покрытие и идеальный блеск',price:2200,icon:'💅'},
+ {name:'Наращивание',desc:'Форма и длина по твоему желанию',price:3500,icon:'✨'},
+ {name:'Педикюр',desc:'Бережный уход и аккуратный результат',price:2500,icon:'🌸'},
+ {name:'Авторский дизайн',desc:'Детали, которые отражают твой стиль',price:700,icon:'🎨'},
+ {name:'Снятие + уход',desc:'Деликатное снятие и восстановление',price:800,icon:'🫧'}
+];
+const masters=[
+ {name:'Алина',role:'Nail-мастер',icon:'🌷'},
+ {name:'Диана',role:'Топ-мастер',icon:'🦋'},
+ {name:'Мария',role:'Nail-дизайнер',icon:'🌸'}
+];
+let selected={service:0,master:0,date:0,time:0};
+let records=[];
+
+const money=n=>new Intl.NumberFormat('ru-RU').format(n)+' ₽';
+
+function renderServices(){
+ document.getElementById('services').innerHTML=services.map((s,i)=>`
+ <article class="service">
+  <div class="service-icon">${s.icon}</div>
+  <h3>${s.name}</h3>
+  <p>${s.desc}</p>
+  <div class="service-bottom"><span class="price">${money(s.price)}</span>
+  <button class="book-small" onclick="openBooking(${i})">Выбрать ↗</button></div>
+ </article>`).join('');
+}
+function renderMasters(){
+ document.getElementById('masters').innerHTML=masters.map(m=>`
+ <div class="master"><div class="avatar">${m.icon}</div><b>${m.name}</b><small>${m.role}</small></div>`).join('');
+}
+function tab(id){
+ const sections={services:'servicesSection',masters:'mastersSection',records:'recordsSection'};
+ Object.entries(sections).forEach(([key,el])=>{
+  document.getElementById(el).style.display=key===id?'block':'none';
+ });
+ document.querySelectorAll('.nav-btn').forEach((b,i)=>b.classList.toggle('active',['services','masters','records'][i]===id));
+ if(id==='records')renderRecords();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openBooking(index){
+ selected={service:index,master:0,date:0,time:0};
+ document.getElementById('modalTitle').textContent=services[index].name;
+ renderChoices();
+ document.getElementById('overlay').classList.add('show');
+}
+function renderChoices(){
+ document.getElementById('masterChoices').innerHTML=masters.map((m,i)=>
+ `<button class="choice ${selected.master===i?'selected':''}" onclick="choose('master',${i})">${m.name}</button>`).join('');
+
+ const dates=Array.from({length:5},(_,i)=>{
+  let d=new Date();d.setDate(d.getDate()+i);
+  return d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'});
+ });
+ document.getElementById('dateChoices').innerHTML=dates.map((d,i)=>
+ `<button class="choice ${selected.date===i?'selected':''}" onclick="choose('date',${i})">${i===0?'Сегодня':d}</button>`).join('');
+
+ const times=['10:00','11:30','13:00','14:30','16:00','17:30','19:00'];
+ document.getElementById('timeChoices').innerHTML=times.map((t,i)=>
+ `<button class="choice ${selected.time===i?'selected':''}" onclick="choose('time',${i})">${t}</button>`).join('');
+}
+function choose(key,value){selected[key]=value;renderChoices();}
+function closeBooking(){document.getElementById('overlay').classList.remove('show');}
+function confirmBooking(){
+ const s=services[selected.service],m=masters[selected.master];
+ const times=['10:00','11:30','13:00','14:30','16:00','17:30','19:00'];
+ const d=new Date();d.setDate(d.getDate()+selected.date);
+ const date=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+ const record={service:s.name,price:s.price,master:m.name,date,time:times[selected.time]};
+ records.push(record);
+ closeBooking();
+ try{tg?.HapticFeedback?.notificationOccurred('success');}catch(e){}
+
+ if(tg && typeof tg.sendData==='function'){
+  tg.sendData(JSON.stringify(record));
+  showToast('Заявка отправлена боту!');
+ }else{
+  showToast('Демо-запись создана! Открой приложение через Telegram-бота для отправки заявки.');
+ }
+}
+function showToast(message){
+ const el=document.getElementById('toast');
+ el.textContent=message;
+ el.classList.add('show');
+ setTimeout(()=>el.classList.remove('show'),4000);
+}
+function renderRecords(){
+ const el=document.getElementById('myRecords');
+ if(!records.length){
+  el.innerHTML='<div class="records-empty">Здесь появятся твои демонстрационные записи.</div>';
+  return;
+ }
+ el.innerHTML=records.map(r=>`
+ <div class="record"><b>${r.service} · ${money(r.price)}</b>
+ <small>${r.date} · ${r.time} · Мастер: ${r.master}</small></div>`).join('');
+}
+renderServices();
+renderMasters();
+</script>
+</body>
+</html>
